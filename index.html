@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1e3a5f">
+<title>宅建マスター</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--bg:#f8f9fb;--card:#fff;--card2:#f8fafc;--text:#111827;--text2:#6b7280;--text3:#9ca3af;--border:#e5e7eb;--green:#10b981;--green-bg:#f0fdf4;--green-border:#d1fae5;--red:#dc2626;--red-bg:#fef2f2;--amber:#f59e0b;--blue:#2563eb;--navy:#1e3a5f}
+@media(prefers-color-scheme:dark){:root{--bg:#0f1117;--card:#1a1d27;--card2:#1f2233;--text:#e5e7eb;--text2:#9ca3af;--text3:#6b7280;--border:#2d3040;--green-bg:#052e16;--green-border:#064e3b;--red-bg:#1c0a0a}}
+body{font-family:-apple-system,'Hiragino Sans','Noto Sans JP',sans-serif;background:var(--bg);color:var(--text);line-height:1.6;overscroll-behavior:none}
+.header{background:linear-gradient(135deg,#1e3a5f 0%,#2563eb 100%);color:#fff;padding:calc(env(safe-area-inset-top,20px) + 12px) 16px 14px;position:sticky;top:0;z-index:20}
+.header-sub{font-size:10px;letter-spacing:2px;opacity:.65;margin-bottom:2px}
+.header h1{font-size:19px;font-weight:800;line-height:1.3}
+.mode-tabs{display:flex;gap:4px;margin-top:10px}
+.mode-tab{flex:1;padding:7px;border-radius:8px;border:none;font-size:12px;font-weight:700;cursor:pointer;text-align:center;transition:.15s;background:rgba(255,255,255,.15);color:rgba(255,255,255,.7)}
+.mode-tab.active{background:#fff;color:#1e3a5f}
+.progress-row{margin-top:8px;display:flex;align-items:center;gap:10px}
+.progress-bar{flex:1;background:rgba(255,255,255,.2);border-radius:6px;height:7px;overflow:hidden}
+.progress-fill{height:100%;background:#34d399;border-radius:6px;transition:width .3s}
+.progress-label{font-size:11px;white-space:nowrap}
+.tabs{display:flex;gap:5px;padding:8px 10px;overflow-x:auto;position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--border);scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{padding:6px 11px;border-radius:18px;border:none;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap;transition:.15s;background:#e5e7eb;color:#374151}
+.tab.active{color:#fff}
+.cat-bar{padding:7px 16px;display:flex;justify-content:space-between;font-size:11.5px;font-weight:600;border-bottom:2px solid currentColor}
+.info-bar{padding:6px 16px;font-size:11px;color:var(--text3);display:flex;justify-content:space-between}
+.cards{padding:0 10px 100px}
+.card{margin-bottom:7px;border-radius:10px;border:1px solid var(--border);background:var(--card);overflow:hidden;transition:.15s}
+.card.done{border-color:var(--green-border);background:var(--green-bg)}
+.card-head{display:flex;align-items:flex-start;gap:10px;padding:11px 11px 9px}
+.chk{width:26px;height:26px;min-width:26px;border-radius:7px;border:2px solid #d1d5db;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:.15s;font-size:13px;font-weight:800;color:#fff}
+.chk.on{border-color:var(--green);background:var(--green)}
+.card-body{flex:1;min-width:0;cursor:pointer}
+.badges{display:flex;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:3px}
+.badge{font-size:9.5px;padding:2px 6px;border-radius:4px;color:#fff;font-weight:600}
+.stars{font-size:11.5px;color:var(--amber);letter-spacing:-1px}
+.topic-name{font-size:13.5px;font-weight:700;line-height:1.4;transition:.15s}
+.card.done .topic-name{color:var(--text2);text-decoration:line-through}
+.tap-hint{font-size:10px;color:var(--text3);margin-top:1px}
+.detail{padding:0 11px 13px 11px;font-size:12.5px;line-height:1.7;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+.sec{margin-bottom:12px}
+.sec-title{font-weight:700;font-size:11px;letter-spacing:1px;margin-bottom:4px;display:flex;align-items:center;gap:4px}
+.sec-box{padding:10px;border-radius:8px;border-left:3px solid;background:var(--card2);font-size:12.5px;line-height:1.75}
+.sec-box p{margin-bottom:6px}
+.sec-box p:last-child{margin-bottom:0}
+.rule{display:flex;gap:6px;margin-bottom:4px;font-size:12px}
+.rule-label{font-weight:700;min-width:auto;white-space:nowrap;color:var(--navy)}
+.compare-table{width:100%;border-collapse:collapse;font-size:11px;margin:6px 0}
+.compare-table th,.compare-table td{border:1px solid var(--border);padding:4px 6px;text-align:center}
+.compare-table th{background:var(--card2);font-weight:700;font-size:10px}
+.trap-item{display:flex;gap:5px;margin-bottom:5px}
+.trap-num{color:var(--red);font-weight:700;font-size:11.5px;min-width:15px}
+.trap-text{font-size:12px;line-height:1.55}
+.footer{padding:20px 16px;text-align:center}
+.reset-btn{padding:10px 24px;border-radius:8px;border:1px solid #fca5a5;background:var(--card);color:var(--red);font-size:12.5px;font-weight:600;cursor:pointer}
+.footer-note{font-size:10px;color:var(--text3);margin-top:12px;line-height:1.5}
+.quiz-card{margin-bottom:10px;border-radius:10px;border:1px solid var(--border);background:var(--card);overflow:hidden}
+.quiz-header{padding:10px 12px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.quiz-cat{font-size:9.5px;padding:2px 6px;border-radius:4px;color:#fff;font-weight:600}
+.quiz-num{font-size:11px;color:var(--text3)}
+.quiz-q{padding:12px;font-size:13.5px;line-height:1.7;font-weight:500}
+.quiz-btns{display:flex;gap:8px;padding:0 12px 12px}
+.quiz-btn{flex:1;padding:12px;border-radius:8px;border:2px solid var(--border);background:var(--card);font-size:16px;font-weight:800;cursor:pointer;transition:.15s;text-align:center}
+.quiz-btn:active{transform:scale(.96)}
+.quiz-btn.correct{border-color:var(--green);background:var(--green-bg);color:var(--green)}
+.quiz-btn.wrong{border-color:var(--red);background:var(--red-bg);color:var(--red)}
+.quiz-btn.highlight{border-color:var(--green);background:var(--green-bg)}
+.quiz-explanation{padding:0 12px 12px;animation:fadeIn .2s}
+.quiz-exp-box{padding:10px;border-radius:8px;font-size:12px;line-height:1.6}
+.quiz-exp-box.correct-bg{background:var(--green-bg);border:1px solid var(--green-border)}
+.quiz-exp-box.wrong-bg{background:var(--red-bg);border:1px solid #fca5a5}
+.quiz-result-icon{font-size:14px;font-weight:800;margin-bottom:4px}
+.quiz-score{text-align:center;padding:20px;margin:10px;border-radius:12px;background:var(--card);border:1px solid var(--border)}
+.quiz-score-num{font-size:36px;font-weight:800;color:var(--navy)}
+.quiz-score-label{font-size:13px;color:var(--text2);margin-top:4px}
+.quiz-next{display:block;width:100%;padding:12px;margin-top:8px;border-radius:8px;border:none;background:var(--navy);color:#fff;font-size:13px;font-weight:700;cursor:pointer}
+.quiz-filter{display:flex;gap:6px;padding:8px 12px;flex-wrap:wrap}
+.quiz-filter-btn{padding:5px 10px;border-radius:14px;border:1px solid var(--border);background:var(--card);font-size:11px;cursor:pointer;transition:.15s}
+.quiz-filter-btn.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const C=[
+{id:"kenri",name:"権利関係",color:"#2563eb",questions:"問1〜14",target:"7/14以上"},
+{id:"takken",name:"宅建業法",color:"#059669",questions:"問26〜45",target:"17/20以上"},
+{id:"hourei",name:"法令上の制限",color:"#d97706",questions:"問15〜22",target:"5/8以上"},
+{id:"zei",name:"税・その他",color:"#7c3aed",questions:"問23〜25等",target:"5/8以上"}
+];
+const cM={};C.forEach(c=>cM[c.id]=c);
+const fL=f=>"★".repeat(f)+"☆".repeat(5-f);
+
+const T=[
+// ========== 権利関係 ==========
+{id:"k01",cat:"kenri",topic:"意思表示（詐欺・強迫・虚偽表示・錯誤）",freq:5,
+desc:`<p>意思表示とは、法律効果の発生を望む意思を外部に表示する行為です。しかし、その意思に瑕疵（問題）がある場合、効力に影響が出ます。宅建では4類型の区別が最重要です。</p>
+<p><b>① 心裡留保（93条）</b>＝冗談や嘘の意思表示。<b>原則有効</b>ですが、相手方が表意者の真意でないことを<b>知っていた（悪意）or 知ることができた（有過失）</b>場合は<b>無効</b>になります。善意の第三者には対抗できません。</p>
+<p><b>② 虚偽表示（94条）</b>＝相手方と通じてする嘘の意思表示。<b>常に無効</b>です。ただし<b>善意の第三者</b>には対抗できません。ここで「善意」に過失の有無は問われない点が重要です。</p>
+<p><b>③ 錯誤（95条）</b>＝勘違いによる意思表示。「意思表示に対応する意思を欠く錯誤」又は「動機の錯誤（動機が表示されている場合）」で、その錯誤が法律行為の目的等に照らし重要な場合に<b>取消し可能</b>です。ただし、表意者に<b>重大な過失</b>があれば原則取消し不可。例外として、相手方が悪意or重過失の場合、又は相手方も同一の錯誤の場合は取消し可能です。</p>
+<p><b>④ 詐欺（96条）</b>＝だまされた意思表示は<b>取消し可能</b>。ただし取消しは<b>善意無過失の第三者に対抗できない</b>（R2改正で「無過失」が追加）。第三者による詐欺の場合は、相手方が悪意or有過失の場合にのみ取消し可能。</p>
+<p><b>⑤ 強迫（96条）</b>＝脅された意思表示は<b>取消し可能</b>。詐欺と異なり<b>第三者保護規定がない</b>ため、善意無過失の第三者にも対抗できます。被害者保護が最も厚い類型です。</p>`,
+traps:["詐欺の第三者保護＝善意<b>無過失</b>（R2改正）vs 強迫＝第三者保護なし","虚偽表示の「善意の第三者」に過失の有無は<b>不問</b>","錯誤の重大な過失→取消不可。ただし相手方が悪意/重過失なら<b>例外的に取消可</b>","心裡留保は<b>原則有効</b>（無効ではない）。相手方が悪意・有過失で無効"]},
+
+{id:"k02",cat:"kenri",topic:"代理（無権代理・表見代理）",freq:5,
+desc:`<p>代理とは、代理人が本人のために意思表示をし、その効果が直接本人に帰属する制度です。代理権がないのに代理行為をした場合が<b>無権代理</b>、代理権があるように見える外観がある場合が<b>表見代理</b>です。</p>
+<p><b>【無権代理の効果】</b>本人に効果は帰属しません。ただし本人が<b>追認</b>すれば遡って有効になります。相手方には以下の権利があります：①催告権（本人に追認するか確答を求める）②取消権（善意の場合のみ）③無権代理人への責任追及（善意無過失の場合）</p>
+<p><b>【無権代理と相続】</b>最頻出の複合論点です。<b>無権代理人が本人を相続</b>した場合→追認拒否は信義則に反し、<b>当然に有効</b>。逆に<b>本人が無権代理人を相続</b>した場合→本人としての追認拒否権は消滅せず、<b>追認拒否可能</b>です。</p>
+<p><b>【表見代理の3類型】</b><br>
+・<b>109条</b>：代理権授与の表示による表見代理（実際には代理権を与えていないのに与えたように見せた場合）<br>
+・<b>110条</b>：権限外の行為の表見代理（与えた代理権の範囲を超えた行為をした場合）<br>
+・<b>112条</b>：代理権消滅後の表見代理（代理権が消滅した後に代理行為をした場合）</p>
+<p><b>【代理権の濫用】</b>R2改正で明文化。代理人が自己の利益のために代理権を行使した場合、相手方が悪意or有過失なら<b>無権代理とみなす</b>（本人に効果不帰属）。</p>`,
+traps:["無権代理人→本人を相続＝<b>当然有効</b> vs 本人→無権代理人を相続＝<b>追認拒否可</b>","表見代理3類型（109条・110条・112条）の要件の混同","代理権の濫用＝相手方が悪意・有過失なら<b>無権代理とみなす</b>"]},
+
+{id:"k03",cat:"kenri",topic:"時効（取得時効・消滅時効）",freq:4,
+desc:`<p>時効とは、一定期間の経過により権利の取得（取得時効）や権利の消滅（消滅時効）を認める制度です。</p>
+<p><b>【取得時効】</b>他人の物を一定期間占有し続けることで所有権を取得できます。<br>
+・<b>善意無過失</b>で占有開始→<b>10年</b>で取得<br>
+・<b>それ以外</b>（悪意or有過失）→<b>20年</b>で取得<br>
+善意無過失の判定時期は<b>占有開始時</b>です。途中で悪意になっても影響しません。</p>
+<p><b>【消滅時効（R2改正で統一）】</b>債権は以下のいずれか早い方で消滅します：<br>
+・<b>権利を行使できることを知った時から5年</b>（主観的起算点）<br>
+・<b>権利を行使できる時から10年</b>（客観的起算点）<br>
+人の生命・身体の侵害による損害賠償請求権は、主観5年/客観<b>20年</b>に延長されます。</p>
+<p><b>【時効の援用】</b>時効は自動的に適用されず、<b>当事者が援用</b>（主張）する必要があります。裁判所が職権で適用することはできません。援用できるのは、時効の完成により直接利益を受ける者です。</p>
+<p><b>【時効完成後の債務承認】</b>時効が完成した後に債務者が債務を承認すると、信義則により、もはや時効の援用はできなくなります。</p>`,
+traps:["消滅時効の二本立て＝<b>知った時から5年</b> or <b>行使できる時から10年</b>","時効の援用は<b>当事者が必要</b>（裁判所は職権で適用しない）","取得時効の善意無過失の判断時点は<b>占有開始時</b>","時効完成後の債務承認→もはや<b>時効援用不可</b>"]},
+
+{id:"k04",cat:"kenri",topic:"不動産物権変動・対抗要件",freq:5,
+desc:`<p>不動産の物権変動（所有権の移転等）は、<b>登記</b>がなければ第三者に対抗（主張）できません（177条）。ただし、ここでいう「第三者」は限定的に解釈されています。</p>
+<p><b>【第三者に該当しない者】</b>以下の者には登記なくても対抗可能：<br>
+・<b>背信的悪意者</b>＝単に悪意なだけでなく、信義に反する態様で登記の欠缺を主張する者<br>
+・不法占拠者、無権利者、不法行為者<br>
+・前主（売主）や相続人</p>
+<p><b>【取消しと第三者】</b>極めて重要な論点です。<br>
+・<b>取消し前</b>の第三者→第三者が<b>善意無過失</b>なら保護される（取消しを対抗できない）<br>
+・<b>取消し後</b>の第三者→<b>対抗関係</b>になり、先に登記を備えた方が勝つ</p>
+<p><b>【相続と登記（R1改正）】</b><br>
+・<b>法定相続分の範囲内</b>→登記なくても第三者に対抗可<br>
+・<b>法定相続分を超える部分</b>（遺言・遺産分割等）→<b>登記がなければ対抗できない</b><br>
+この改正は、相続において登記の重要性を高めるために行われました。</p>`,
+traps:["<b>背信的悪意者</b>は177条の「第三者」に該当しない","取消し<b>前</b>の第三者＝善意無過失で保護 / 取消し<b>後</b>の第三者＝登記の先後","相続でも法定相続分<b>超過</b>部分は<b>登記必要</b>（R1改正）"]},
+
+{id:"k05",cat:"kenri",topic:"抵当権",freq:5,
+desc:`<p>抵当権は、債務者が債務を弁済しない場合に、担保目的物から優先的に弁済を受けられる権利です。目的物の占有は移転せず、設定者が使用収益を続けられます。</p>
+<p><b>【法定地上権（388条）】</b>抵当権の実行により土地と建物が別々の所有者に帰属した場合に、建物のために自動的に成立する地上権です。成立要件（すべて必要）：<br>
+① <b>抵当権設定時に</b>土地上に建物が存在すること（←最重要！更地に抵当権→後に建物建築は×）<br>
+② 抵当権設定時に土地と建物が<b>同一の所有者</b>に属すること<br>
+③ 競売により土地と建物が<b>別々の所有者</b>になったこと</p>
+<p><b>【物上代位】</b>抵当権の効力は、目的物の売却代金、賃料、損害賠償金などにも及びます。ただし、<b>払渡し又は引渡しの前に差押え</b>をすることが必要です。賃料への物上代位も認められています（判例）。</p>
+<p><b>【抵当権消滅請求】</b>抵当不動産の<b>第三取得者</b>（抵当不動産を買い受けた人）が、抵当権者に対して一定の金額を払って抵当権の消滅を請求する制度です。<b>主たる債務者や保証人は請求できない</b>点に注意。</p>`,
+traps:["法定地上権＝「<b>抵当権設定時に建物が存在</b>」が絶対条件","物上代位＝「<b>払渡し前に差押え</b>」が必要。賃料にも物上代位可","抵当権消滅請求＝<b>第三取得者のみ</b>可（主債務者・保証人は不可）"]},
+
+{id:"k06",cat:"kenri",topic:"契約不適合責任",freq:4,
+desc:`<p>R2年改正で、旧「瑕疵担保責任」が<b>「契約不適合責任」</b>に全面改正されました。引き渡された目的物が「種類・品質・数量」に関して契約の内容に適合しない場合、買主は以下の救済手段を行使できます。</p>
+<p><b>【4つの救済手段】</b>（原則としてこの順序で行使）<br>
+<b>① 追完請求</b>＝修補・代替物・不足分の引渡しを請求<br>
+<b>② 代金減額請求</b>＝原則として<b>まず追完の催告が必要</b>。催告しても追完がない場合に減額請求可。例外として、追完が不能・売主が追完拒絶・定期行為・催告しても追完の見込みがない場合は催告不要<br>
+<b>③ 損害賠償請求</b>＝売主に<b>帰責事由が必要</b><br>
+<b>④ 解除</b>＝売主の<b>帰責事由は不要</b>（R2改正の重要ポイント）</p>
+<p><b>【通知期間】</b>買主が不適合を<b>知った時から1年以内に通知</b>すれば足ります。旧法では「1年以内に権利行使」が必要でしたが、改正後は<b>通知だけ</b>でOKです。具体的な請求は通知後でも可能。</p>
+<p><b>【数量に関する不適合】</b>数量不適合には期間制限がありません（通知なしで請求可）。種類・品質の不適合とは扱いが異なります。</p>`,
+traps:["代金減額は原則「<b>まず追完の催告</b>」が必要","<b>解除は帰責事由不要</b>、損害賠償は帰責事由<b>必要</b>（R2改正）","不適合を「知った時から<b>1年以内に通知</b>」（権利行使ではない）"]},
+
+{id:"k07",cat:"kenri",topic:"連帯債務・保証",freq:4,
+desc:`<p><b>【連帯債務のR2改正】</b>連帯債務者の一人に生じた事由が他の連帯債務者に影響するかが最重要論点です。R2改正で<b>絶対効は大幅に縮小</b>されました。</p>
+<p><b>絶対効（他の債務者にも効力が及ぶ）</b>＝<b>弁済・更改・混同・相殺</b>の4つだけ<br>
+<b>相対効（その債務者にしか効力が及ばない）</b>＝請求・免除・時効の完成など（旧法では絶対効だったが改正で相対効に変更）</p>
+<p><b>【保証と連帯保証の違い】</b><br>
+通常の保証人には①<b>催告の抗弁権</b>（まず主債務者に請求せよ）と②<b>検索の抗弁権</b>（主債務者の財産から先に執行せよ）があります。<br>
+<b>連帯保証人にはこの2つの抗弁権がありません</b>。債権者は直接連帯保証人に全額請求できます。</p>
+<p><b>【個人根保証（R2改正）】</b>一定の範囲に属する不特定の債務を保証する個人根保証契約は、<b>極度額を定めなければ無効</b>です。貸金等根保証契約に限らず、すべての個人根保証に拡大されました（例：賃貸借の連帯保証）。</p>
+<p><b>【事業用融資の保証】</b>事業用融資の保証人になろうとする個人は、原則として<b>公正証書</b>で保証の意思を確認する必要があります。ただし、主債務者の配偶者等は例外。</p>`,
+traps:["連帯債務の絶対効＝<b>弁済・更改・混同・相殺</b>の4つのみ","連帯保証人には<b>催告・検索の抗弁権なし</b>","個人根保証は<b>極度額の定めが必要</b>（なければ無効）"]},
+
+{id:"k08",cat:"kenri",topic:"賃貸借・借地借家法",freq:5,
+desc:`<p>不動産の賃貸借は民法の規定と借地借家法の特則が交差する最重要分野です。</p>
+<p><b>【賃借権の対抗力】</b>以下のいずれかがあれば第三者に対抗可能：<br>
+・賃借権の<b>登記</b>（民法の原則だが、貸主に協力義務なし）<br>
+・<b>借地上の建物の登記</b>（借地権の場合）<br>
+・<b>建物の引渡し</b>（借家権の場合）</p>
+<p><b>【敷金（R2改正で明文化）】</b>敷金返還義務は、<b>賃貸借の終了＋目的物の明渡し</b>の両方が揃った時に発生します。賃貸借終了だけでは返還義務は生じません。また、賃貸人が変わった場合、敷金関係は<b>新賃貸人に当然に承継</b>されます。</p>
+<p><b>【借地権の存続期間】</b><br>
+<table class="compare-table"><tr><th></th><th>当初</th><th>1回目更新</th><th>2回目以降</th></tr>
+<tr><td><b>普通借地権</b></td><td>30年</td><td>20年</td><td>10年</td></tr></table>
+借地人に不利な特約は無効です（短縮する特約は無効）。</p>
+<p><b>【定期借地権の3類型】</b><br>
+<table class="compare-table"><tr><th>類型</th><th>期間</th><th>要件</th></tr>
+<tr><td>一般定期</td><td>50年以上</td><td>書面で特約</td></tr>
+<tr><td>建物譲渡特約付</td><td>30年以上</td><td>建物譲渡の特約</td></tr>
+<tr><td>事業用定期</td><td>10年以上50年未満</td><td>公正証書</td></tr></table></p>`,
+traps:["敷金返還＝「賃貸借終了」＋「<b>明渡し</b>」の<b>両方</b>が必要","普通借地権＝<b>30年→20年→10年</b>（短縮特約無効）","定期借地権3類型の期間・要件の混同が狙われる"]},
+
+{id:"k09",cat:"kenri",topic:"借地借家法（借家権）",freq:5,
+desc:`<p><b>【普通建物賃貸借】</b><br>
+・期間の定めあり：1年以上（<b>1年未満の定めは「期間の定めなし」とみなす</b>）<br>
+・更新拒絶には<b>正当事由</b>が必要（立退料の提供だけでは不十分、総合考慮）<br>
+・対抗力＝<b>建物の引渡し</b>があれば第三者に対抗可能</p>
+<p><b>【定期建物賃貸借】</b>更新がなく、期間満了で確定的に終了する借家契約です。成立要件：<br>
+① <b>書面</b>（公正証書でなくてもOK）による契約<br>
+② 契約前に「更新がなく期間満了で終了する」旨を<b>書面で説明</b>する<br>
+→ この書面説明を怠ると<b>普通借家契約</b>になってしまう（頻出ひっかけ）</p>
+<p><b>【定期借家の中途解約】</b>原則として中途解約はできません。例外として、<b>床面積200㎡未満の居住用</b>建物で、やむを得ない事情がある場合に限り、借主から中途解約の申入れが可能です。</p>
+<p><b>【造作買取請求権】</b>賃貸人の同意を得て付加した造作について、賃貸借終了時に賃貸人に買取りを請求できる権利です。ただし<b>特約で排除可能</b>（強行規定ではない）です。</p>`,
+traps:["<b>1年未満</b>の期間の定め＝「期間の定めなし」とみなす","定期借家＝<b>書面で説明</b>しないと普通借家になる","中途解約＝<b>200㎡未満の居住用</b>のみ可","造作買取請求権＝特約で<b>排除可能</b>"]},
+
+{id:"k10",cat:"kenri",topic:"相続",freq:4,
+desc:`<p><b>【法定相続分】</b>暗記必須の数字です。<br>
+<table class="compare-table"><tr><th>相続人の組合せ</th><th>配偶者</th><th>他方</th></tr>
+<tr><td>配偶者＋子</td><td>1/2</td><td>1/2</td></tr>
+<tr><td>配偶者＋直系尊属</td><td>2/3</td><td>1/3</td></tr>
+<tr><td>配偶者＋兄弟姉妹</td><td>3/4</td><td>1/4</td></tr></table>
+子・直系尊属・兄弟姉妹が複数いる場合は均等に分けます。代襲相続（子が先に死亡→孫が代わりに相続）にも注意。</p>
+<p><b>【遺留分】</b>一定の相続人に保障される最低限の取り分です。<br>
+・<b>直系尊属のみが相続人</b>→被相続人の財産の<b>1/3</b><br>
+・<b>それ以外</b>→被相続人の財産の<b>1/2</b><br>
+兄弟姉妹には遺留分がありません。</p>
+<p><b>【遺留分侵害額請求（R1改正）】</b>旧法では「減殺請求」で現物返還でしたが、改正後は<b>金銭請求に一本化</b>されました。「お金で解決する」という制度に変わった点が重要です。</p>
+<p><b>【相続放棄】</b>相続開始を知った時から3ヶ月以内に<b>家庭裁判所に申述</b>して行います。相続人間の合意だけでは相続放棄にはなりません。放棄した者は最初から相続人でなかったものとみなされます。</p>`,
+traps:["法定相続分：配偶者＋子＝<b>1/2ずつ</b>、＋直系尊属＝<b>2/3:1/3</b>、＋兄弟姉妹＝<b>3/4:1/4</b>","遺留分侵害額請求は<b>金銭請求に一本化</b>（現物返還ではない）","相続放棄は<b>家庭裁判所への申述</b>が必要"]},
+
+{id:"k11",cat:"kenri",topic:"区分所有法",freq:4,
+desc:`<p>マンションの法律関係を規律する法律です。集会の決議要件の数字が頻出です。</p>
+<p><b>【決議要件の比較】</b><br>
+<table class="compare-table"><tr><th>事項</th><th>要件</th></tr>
+<tr><td>普通決議（管理行為等）</td><td>区分所有者及び議決権の各<b>過半数</b></td></tr>
+<tr><td>規約の設定・変更・廃止</td><td>各<b>3/4以上</b></td></tr>
+<tr><td>共用部分の重大変更</td><td>各<b>3/4以上</b></td></tr>
+<tr><td><b>建替え決議</b></td><td>各<b>4/5以上</b></td></tr></table></p>
+<p><b>【共用部分の管理・変更】</b><br>
+・<b>保存行為</b>＝各共有者が単独で可能<br>
+・<b>管理行為</b>（通常の管理）＝過半数で決定<br>
+・<b>変更行為</b>（形状又は効用の著しい変更）＝3/4以上</p>
+<p><b>【管理者】</b>集会の決議で選任。<b>区分所有者以外の者も管理者になれます</b>（法人も可）。管理者は共用部分等の保存・管理に関して区分所有者を代理します。</p>
+<p><b>【規約の効力】</b>規約は区分所有者の特定承継人（購入者）にも効力が及びます。賃借人などの占有者は「建物の使用」に関する規約に従う義務があります。</p>`,
+traps:["建替え決議＝各<b>4/5以上</b>（最も厳しい要件）","規約の設定変更廃止＝各<b>3/4以上</b>","管理者は<b>区分所有者以外</b>でもなれる（法人も可）"]},
+
+{id:"k12",cat:"kenri",topic:"不動産登記法",freq:4,
+desc:`<p><b>【登記制度の基本原則】</b><br>
+日本の不動産登記には<b>推定力</b>（登記された権利関係は一応正しいと推定される）はありますが、<b>公信力はありません</b>。つまり、登記を信頼して取引しても、登記が実体と異なれば権利を取得できません。</p>
+<p><b>【登記申請の原則】</b><br>
+・<b>共同申請主義</b>＝登記権利者と登記義務者が共同で申請するのが原則<br>
+・<b>単独申請</b>が認められる例外：所有権保存登記、相続登記、判決による登記、仮登記の抹消（仮登記名義人）等</p>
+<p><b>【仮登記】</b>本登記をするための手続上の条件が備わっていない場合に、将来の本登記の<b>順位を保全</b>するための登記です。<b>仮登記には対抗力がありません</b>。本登記をして初めて対抗力が発生しますが、その順位は仮登記の順位に遡ります。</p>
+<p><b>【相続登記の義務化（R6年4月施行）】</b>不動産を取得した相続人は、取得を知った日から<b>3年以内</b>に相続登記を申請しなければなりません。正当な理由なく怠ると過料の対象になります。</p>`,
+traps:["登記には<b>公信力はない</b>（推定力はある）","仮登記は<b>対抗力なし</b>→<b>順位保全効</b>のみ","相続登記の義務化＝<b>3年以内</b>に申請"]},
+
+// ========== 宅建業法 ==========
+{id:"t01",cat:"takken",topic:"重要事項説明（35条書面）",freq:5,
+desc:`<p>宅建業法で最も出題数が多い最重要論点です。物件を取得し、又は借りようとする者に対し、契約が成立する<b>前</b>に、取引に関する重要な事項を説明する制度です。</p>
+<p><b>【誰が・誰に・いつ】</b><br>
+・<b>説明者</b>＝<b>宅地建物取引士</b>が行い、35条書面に<b>記名</b>する（R4改正で押印廃止）<br>
+・<b>交付</b>＝宅建士でなくても可能（事務員でもOK）<br>
+・<b>相手方</b>＝取得者・借主に対して行う<br>
+・<b>時期</b>＝契約成立<b>前</b>（契約と同時ではダメ）</p>
+<p><b>【業者が買主の場合】</b>重要事項の<b>説明は省略</b>できますが、35条書面の<b>交付は省略できません</b>。プロ相手でも書面は渡す必要がある点がひっかけポイントです。</p>
+<p><b>【35条と37条の記載事項の振分け】</b>超頻出です。<br>
+・<b>35条にあって37条にない</b>もの：法令に基づく制限の概要、飲用水等の供給施設<br>
+・<b>37条にあって35条にない</b>もの：<b>代金の額</b>、支払時期・方法、引渡し時期<br>
+・<b>両方にある</b>もの：契約不適合担保責任の定めがあるときはその内容</p>
+<p><b>【IT重説】</b>R3年以降、売買でもオンラインによる重説が可能になりました。</p>`,
+traps:["説明は<b>宅建士</b>が行う（交付は誰でもOK）","<b>代金の額</b>は35条ではなく<b>37条</b>の記載事項","業者が買主でも35条書面の<b>交付は必要</b>（説明は省略可）"]},
+
+{id:"t02",cat:"takken",topic:"37条書面（契約書面）",freq:5,
+desc:`<p>宅建業者は、契約が成立したときは、遅滞なく、契約の内容を記載した<b>37条書面を交付</b>しなければなりません。</p>
+<p><b>【35条との違い】</b><br>
+<table class="compare-table"><tr><th></th><th>35条書面</th><th>37条書面</th></tr>
+<tr><td>交付時期</td><td>契約<b>前</b></td><td>契約<b>後</b></td></tr>
+<tr><td>説明義務</td><td><b>あり</b>（宅建士が説明）</td><td><b>なし</b>（交付のみ）</td></tr>
+<tr><td>記名</td><td>宅建士が記名</td><td>宅建士が記名</td></tr>
+<tr><td>交付先</td><td>取得者・借主</td><td><b>両当事者</b></td></tr></table></p>
+<p><b>【必要的記載事項】</b>（定めの有無に関わらず必ず記載）<br>
+・当事者の氏名住所、物件の所在・面積<br>
+・<b>代金の額・支払時期・方法</b>（35条にはない！）<br>
+・物件の引渡し時期、移転登記の申請時期</p>
+<p><b>【任意的記載事項】</b>（定めがあるときのみ記載）<br>
+・<b>損害賠償の予定額・違約金</b><br>
+・契約不適合担保責任の内容<br>
+・ローン不成立の場合の措置</p>`,
+traps:["<b>代金の額</b>は37条の<b>必要的</b>記載事項（35条にはない）","37条書面は<b>説明不要</b>（記名＋交付のみ）","交付先は<b>売主買主双方</b>（35条は取得者・借主のみ）"]},
+
+{id:"t03",cat:"takken",topic:"8種制限（自ら売主制限）",freq:5,
+desc:`<p>宅建業者が<b>自ら売主</b>となり、<b>一般消費者が買主</b>となる場合に適用される消費者保護規定です。8つの制限があります。</p>
+<p><b>【最重要ポイント】業者間取引には8種制限は一切適用されません。</b>これが最大のひっかけです。</p>
+<p><b>【主な制限の内容】</b><br>
+<b>① クーリングオフ</b>：<b>事務所等以外</b>の場所で申込み・契約をした場合、<b>書面で告げられた日から8日以内</b>に書面で撤回可能。ただし引渡し＋代金全額支払い後は不可。</p>
+<p><b>② 手付の額の制限</b>：代金の<b>20%（10分の2）を超える手付は受領不可</b>。受領した手付は<b>解約手付とみなす</b>（証約手付・違約手付としても、解約手付の性質が認められる）。</p>
+<p><b>③ 損害賠償の予定等の制限</b>：損害賠償の予定＋違約金の合計が代金の<b>20%を超える部分は無効</b>（全体が無効ではなく、超える部分のみ無効）。</p>
+<p><b>④ 自己の所有に属しない物件の売買制限</b>：原則として他人物売買・未完成物件の売買は禁止。ただし、確実に取得できる場合（売買契約等がある場合）は例外的に可能。</p>`,
+traps:["<b>業者間取引には適用なし</b>（最重要ひっかけ）","クーリングオフ＝「<b>事務所等以外</b>」で申込み→<b>書面で8日以内</b>","手付は代金の<b>20%超は受領不可</b>、性質は<b>解約手付</b>とみなす","損害賠償の予定＝20%超の<b>部分</b>が無効（全体ではない）"]},
+
+{id:"t04",cat:"takken",topic:"免許制度",freq:4,
+desc:`<p><b>【宅建業とは】</b>宅地又は建物の<b>売買・交換</b>を自ら行うこと、又は売買・交換・<b>賃借の媒介・代理</b>を業として行うことです。<br>
+<b>「自ら賃貸」は宅建業に該当しません</b>（最重要）。アパート経営、サブリース業者も免許不要です。</p>
+<p><b>【免許の種類】</b><br>
+・<b>国土交通大臣免許</b>＝2以上の都道府県に事務所を設置<br>
+・<b>都道府県知事免許</b>＝1の都道府県のみに事務所を設置<br>
+基準は<b>事務所の所在地</b>であり、取引を行う場所ではありません。</p>
+<p><b>【有効期間と更新】</b><br>
+・有効期間＝<b>5年</b><br>
+・更新申請＝期間満了の<b>90日前から30日前</b>まで<br>
+・更新申請中に期間満了→処分があるまで従前の免許は有効</p>
+<p><b>【欠格事由】</b>以下に該当すると免許を受けられません（主要なもの）：<br>
+・禁錮以上の刑に処せられ、執行終了から<b>5年</b>を経過しない者<br>
+・宅建業法違反等で罰金刑に処せられ、執行終了から<b>5年</b>を経過しない者<br>
+・免許取消処分を受けてから<b>5年</b>を経過しない者<br>
+・法人の<b>役員</b>が欠格事由に該当→法人も免許不可</p>`,
+traps:["<b>自ら賃貸は宅建業に該当しない</b>（最重要）","免許の有効期間＝<b>5年</b>、更新は<b>90日前〜30日前</b>","法人の<b>役員</b>が欠格事由→<b>法人も</b>免許取消し"]},
+
+{id:"t05",cat:"takken",topic:"宅建士制度",freq:4,
+desc:`<p><b>【独占業務】</b>宅建士でなければできない業務は<b>3つだけ</b>です：<br>
+① <b>重要事項の説明</b>（35条）<br>
+② <b>35条書面への記名</b><br>
+③ <b>37条書面への記名</b><br>
+これ以外（書面の交付、物件案内、契約の勧誘等）は宅建士でなくてもOKです。</p>
+<p><b>【専任の宅建士の設置義務】</b><br>
+事務所ごとに、業務に従事する者<b>5人に1人以上</b>の割合で、専任の宅建士を設置しなければなりません。不足した場合は<b>2週間以内</b>に補充しなければなりません。</p>
+<p><b>【登録と宅建士証】</b><br>
+・登録＝試験合格地の<b>都道府県知事</b>に登録（一度登録すれば一生有効）<br>
+・<b>登録の移転</b>＝他の都道府県に移る場合は任意（義務ではない）。新たな試験は不要<br>
+・<b>宅建士証</b>＝有効期間<b>5年</b>。更新には法定講習の受講が必要<br>
+・事務禁止処分中でも登録の移転は可能（よく出る）</p>`,
+traps:["独占業務＝<b>3つだけ</b>（重説・35条記名・37条記名）","専任の宅建士＝<b>5人に1人</b>以上","登録の移転＝<b>任意</b>（義務ではない）、新試験<b>不要</b>"]},
+
+{id:"t06",cat:"takken",topic:"営業保証金・保証協会",freq:4,
+desc:`<p>取引の相手方を保護するため、宅建業者は<b>営業保証金の供託</b>か<b>保証協会への加入</b>のいずれかが必要です。</p>
+<p><b>【営業保証金 vs 弁済業務保証金分担金】</b><br>
+<table class="compare-table"><tr><th></th><th>営業保証金</th><th>分担金</th></tr>
+<tr><td>主たる事務所</td><td><b>1,000万円</b></td><td><b>60万円</b></td></tr>
+<tr><td>従たる事務所</td><td><b>500万円</b></td><td><b>30万円</b></td></tr>
+<tr><td>供託先</td><td>主たる事務所の最寄りの供託所</td><td>保証協会に納付</td></tr></table></p>
+<p><b>【保証協会のルール】</b><br>
+・保証協会は<b>2つ</b>（全宅、全日）あり、<b>二重加入は不可</b><br>
+・保証協会の社員は営業保証金を供託する必要なし<br>
+・社員でなくなった場合は、<b>1週間以内</b>に営業保証金を供託</p>
+<p><b>【還付後の補充】</b><br>
+・営業保証金の場合：通知書の送付を受けてから<b>2週間以内</b>に不足額を供託<br>
+・弁済業務保証金の場合：社員は通知を受けてから<b>2週間以内</b>に分担金を納付</p>`,
+traps:["営業保証金＝主<b>1,000万</b>/従<b>500万</b>（分担金は主60万/従30万）","保証協会の<b>二重加入不可</b>","還付後の補充＝いずれも<b>2週間以内</b>"]},
+
+{id:"t07",cat:"takken",topic:"媒介契約",freq:4,
+desc:`<p>媒介契約には3つの類型があり、規制内容が異なります。数字の正確な暗記が必須です。</p>
+<p><b>【3類型の比較表】</b><br>
+<table class="compare-table"><tr><th></th><th>一般</th><th>専任</th><th>専属専任</th></tr>
+<tr><td>他業者への依頼</td><td>可</td><td><b>不可</b></td><td><b>不可</b></td></tr>
+<tr><td>自己発見取引</td><td>可</td><td>可</td><td><b>不可</b></td></tr>
+<tr><td>レインズ登録</td><td>義務なし</td><td><b>7日以内</b></td><td><b>5日以内</b></td></tr>
+<tr><td>業務報告</td><td>義務なし</td><td><b>2週間に1回</b></td><td><b>1週間に1回</b></td></tr>
+<tr><td>有効期間</td><td>制限なし</td><td><b>3ヶ月以内</b></td><td><b>3ヶ月以内</b></td></tr></table></p>
+<p><b>【有効期間の注意点】</b>専任・専属専任は3ヶ月以内で、<b>自動更新は不可</b>です。更新は依頼者からの申出がある場合に限られます。3ヶ月を超える特約は3ヶ月に短縮されます。</p>`,
+traps:["専属専任＝自己発見取引<b>不可</b>・レインズ<b>5日</b>・報告<b>1週間に1回</b>","専任＝レインズ<b>7日</b>・報告<b>2週間に1回</b>","有効期間＝<b>3ヶ月以内</b>（<b>自動更新不可</b>）"]},
+
+{id:"t08",cat:"takken",topic:"報酬額の制限",freq:5,
+desc:`<p>宅建業者が受領できる報酬額には法定の上限があります。計算問題が毎年出題されます。</p>
+<p><b>【売買の媒介報酬（速算式）】</b><br>
+<table class="compare-table"><tr><th>売買代金（税抜）</th><th>報酬率</th></tr>
+<tr><td>200万円以下</td><td>5%</td></tr>
+<tr><td>200万円超〜400万円以下</td><td>4%+2万円</td></tr>
+<tr><td><b>400万円超</b></td><td><b>3%+6万円</b></td></tr></table>
+※ 税抜の本体価格に対して計算し、最後に<b>消費税を加算</b>します。<br>
+※ 媒介の場合、<b>片方の当事者</b>から受領できる上限額。双方から受領する場合は×2。</p>
+<p><b>【賃貸の媒介報酬】</b><br>
+貸主と借主の<b>合計で借賃の1ヶ月分＋消費税</b>が上限です。居住用建物の場合、依頼者の承諾がなければ、一方から受領できるのは<b>半月分</b>が上限です。</p>
+<p><b>【低廉な空家等の特例】</b>400万円以下の売買で、通常より多くの現地調査費用がかかる場合、売主から受領できる報酬は<b>18万円＋消費税</b>まで可能です。</p>`,
+traps:["400万円<b>超</b>＝3%+6万円（ちょうど400万円は4%+2万円）","賃貸の報酬＝<b>合計</b>で借賃の<b>1ヶ月分</b>","低廉な空家＝売主から<b>18万円+税</b>まで可"]},
+
+// ========== 法令上の制限 ==========
+{id:"h01",cat:"hourei",topic:"都市計画法（用途地域・開発許可）",freq:5,
+desc:`<p><b>【都市計画区域の構成】</b><br>
+・<b>市街化区域</b>＝すでに市街地or10年以内に市街化を図る区域。<b>用途地域を必ず定める</b><br>
+・<b>市街化調整区域</b>＝市街化を抑制する区域。用途地域は<b>原則定めない</b><br>
+・<b>非線引き区域</b>＝区域区分を定めていない区域</p>
+<p><b>【開発許可制度】</b>開発行為（建築物の建築等を目的とした土地の区画形質の変更）を行うには許可が必要です。面積要件の暗記が必須です。<br>
+<table class="compare-table"><tr><th>区域</th><th>許可が必要な面積</th></tr>
+<tr><td><b>市街化区域</b></td><td><b>1,000㎡以上</b></td></tr>
+<tr><td><b>市街化調整区域</b></td><td><b>面積問わず原則必要</b></td></tr>
+<tr><td>非線引き・準都市計画区域</td><td>3,000㎡以上</td></tr>
+<tr><td>都市計画区域外</td><td>10,000㎡以上</td></tr></table></p>
+<p><b>【許可不要の例外】</b><br>
+・<b>農林漁業用の建築物</b>＝市街化区域<b>以外</b>では許可不要。市街化区域では許可必要<br>
+・公益上必要な建築物（駅舎、図書館、公民館等）<br>
+・都市計画事業の施行として行う開発行為</p>`,
+traps:["市街化区域＝<b>1,000㎡以上</b>で許可必要","市街化調整区域＝<b>面積問わず原則必要</b>","農林漁業用建築物は<b>市街化区域では許可必要</b>（区域外では不要）"]},
+
+{id:"h02",cat:"hourei",topic:"建築基準法（容積率・建ぺい率）",freq:5,
+desc:`<p><b>【容積率】</b>＝延べ面積÷敷地面積。建物の総ボリュームを制限します。<br>
+前面道路の幅員が<b>12m未満</b>の場合、以下の計算値と指定容積率の<b>小さい方</b>が適用されます：<br>
+・<b>住居系</b>用途地域→幅員×<b>4/10</b><br>
+・<b>その他</b>（商業系等）→幅員×<b>6/10</b><br>
+例：第一種住居地域、前面道路6m、指定容積率300%の場合→6m×4/10=240% < 300% → <b>240%</b>が適用</p>
+<p><b>【建ぺい率】</b>＝建築面積÷敷地面積。敷地に対する建物の広がりを制限します。<br>
+<b>緩和措置</b>（加算）：<br>
+・<b>角地</b>→<b>+10%</b><br>
+・<b>防火地域内の耐火建築物</b>→<b>+10%</b><br>
+・両方該当→<b>+20%</b>（併用可能）<br>
+・建ぺい率が8/10の地域で、かつ防火地域内の耐火建築物→<b>建ぺい率制限なし</b></p>
+<p><b>【セットバック】</b>2項道路（幅員4m未満の道路）に面する敷地では、道路中心から2mの線まで後退が必要です。<b>セットバック部分は敷地面積に算入できません</b>。</p>
+<p><b>【日影規制】</b><b>商業・工業・工業専用地域</b>には適用されません。</p>`,
+traps:["前面道路12m未満→住居系は<b>幅員×4/10</b>、その他は<b>×6/10</b>","角地<b>+10%</b>＋防火地域内耐火<b>+10%</b>＝<b>+20%</b>併用可","セットバック部分は<b>敷地面積に算入しない</b>"]},
+
+{id:"h03",cat:"hourei",topic:"建築基準法（道路・建築確認）",freq:4,
+desc:`<p><b>【建築基準法上の道路】</b>原則として幅員<b>4m以上</b>のものです（特定行政庁指定区域では6m）。<br>
+<b>2項道路（みなし道路）</b>＝建築基準法施行時（昭和25年）に既に建物が立ち並んでいた幅員4m未満の道で、特定行政庁が指定したもの。道路の<b>中心線から2m</b>の線まで後退（セットバック）が必要です。</p>
+<p><b>【接道義務】</b>建築物の敷地は、建築基準法上の道路に<b>2m以上</b>接しなければなりません。地方公共団体の条例でこの要件を<b>付加</b>することは可能（例：3m以上）ですが、<b>緩和</b>はできません。</p>
+<p><b>【建築確認】</b>建築物を建築する前に、建築計画が法令に適合しているか確認を受ける手続です。<br>
+・<b>都市計画区域内</b>＝すべての建築物に確認が必要<br>
+・<b>都市計画区域外</b>＝特殊建築物（200㎡超）や大規模建築物のみ確認必要</p>
+<p><b>【用途変更】</b>建築物の用途を変更する場合、類似用途間（例：劇場→映画館）の変更は確認不要。<b>200㎡超</b>の特殊建築物への用途変更は確認が必要です。</p>`,
+traps:["道路＝原則幅員<b>4m以上</b>","2項道路→<b>中心から2m</b>セットバック","接道義務＝道路に<b>2m以上</b>接すること"]},
+
+{id:"h04",cat:"hourei",topic:"農地法",freq:4,
+desc:`<p>農地の権利移動や転用を規制する法律です。3条・4条・5条の区別が核心です。</p>
+<p><b>【3条・4条・5条の比較】</b><br>
+<table class="compare-table"><tr><th></th><th>3条（権利移動）</th><th>4条（転用）</th><th>5条（転用目的の権利移動）</th></tr>
+<tr><td>内容</td><td>農地のまま売買・貸借</td><td>自分の農地を農地以外に</td><td>農地を転用目的で売買等</td></tr>
+<tr><td>許可権者</td><td><b>農業委員会</b></td><td><b>都道府県知事</b></td><td><b>都道府県知事</b></td></tr>
+<tr><td>市街化区域の特例</td><td><b>なし（許可必要）</b></td><td>届出でOK</td><td>届出でOK</td></tr></table></p>
+<p><b>【重要ポイント】</b><br>
+・市街化区域内の農地は4条・5条については<b>農業委員会への届出</b>で足りますが、<b>3条は市街化区域内でも許可が必要</b>です（ひっかけ注意）<br>
+・<b>相続</b>による取得→3条<b>許可不要</b>。ただし農業委員会への<b>届出は必要</b><br>
+・許可なく転用した場合→<b>原状回復命令</b>の対象</p>`,
+traps:["3条＝<b>農業委員会</b>、4条・5条＝<b>都道府県知事</b>","市街化区域内→4条5条は<b>届出でOK</b>だが<b>3条は許可必要</b>","相続＝許可不要だが<b>届出は必要</b>"]},
+
+{id:"h05",cat:"hourei",topic:"国土利用計画法",freq:3,
+desc:`<p>一定面積以上の土地取引について、都道府県知事への届出を義務づける法律です。</p>
+<p><b>【事後届出の面積要件】</b><br>
+<table class="compare-table"><tr><th>区域</th><th>届出が必要な面積</th></tr>
+<tr><td>市街化区域</td><td><b>2,000㎡以上</b></td></tr>
+<tr><td>市街化調整区域・非線引き</td><td><b>5,000㎡以上</b></td></tr>
+<tr><td>都市計画区域外</td><td><b>10,000㎡以上</b></td></tr></table></p>
+<p><b>【届出の手続】</b><br>
+・届出義務者＝<b>権利取得者（買主）</b>（売主ではない）<br>
+・届出時期＝契約締結後<b>2週間以内</b><br>
+・届出先＝土地が所在する市町村長を経由して都道府県知事へ</p>
+<p><b>【届出不要の取引】</b><br>
+・当事者の一方が<b>国・地方公共団体</b>の場合<br>
+・農地法3条の許可を受けた場合<br>
+・民事調停法による調停に基づく場合 等</p>`,
+traps:["面積＝市街化<b>2,000㎡</b>／調整等<b>5,000㎡</b>／区域外<b>10,000㎡</b>","届出義務者＝<b>買主</b>（売主ではない）","届出は契約後<b>2週間以内</b>"]},
+
+// ========== 税・その他 ==========
+{id:"z01",cat:"zei",topic:"不動産取得税・固定資産税",freq:4,
+desc:`<p><b>【不動産取得税】</b><br>
+・課税主体＝<b>都道府県</b>（国税ではない）<br>
+・課税対象＝不動産の取得（売買・贈与・建築等）<br>
+・<b>非課税</b>＝<b>相続</b>による取得、包括遺贈。ただし<b>贈与は課税</b>される<br>
+・特定遺贈（特定の財産を指定する遺贈）は<b>課税</b><br>
+・住宅の課税標準特例＝<b>1,200万円控除</b>（認定長期優良住宅は1,300万円）<br>
+・免税点＝土地<b>10万円</b>、家屋（建築）<b>23万円</b>、家屋（売買）<b>12万円</b></p>
+<p><b>【固定資産税】</b><br>
+・課税主体＝<b>市町村</b>（東京23区は都）<br>
+・賦課期日＝毎年<b>1月1日</b>の所有者に課税（年途中の売買でも1/1の所有者が納税義務者）<br>
+・住宅用地の特例：<b>小規模住宅用地</b>（200㎡以下）＝課税標準×<b>1/6</b>、<b>一般住宅用地</b>＝課税標準×<b>1/3</b><br>
+・新築住宅の減額＝<b>3年間</b>（3階建以上の耐火建築物は<b>5年間</b>）税額を<b>1/2</b>に減額<br>
+・免税点＝土地<b>30万円</b>、家屋<b>20万円</b></p>`,
+traps:["不動産取得税：<b>相続は非課税</b>、贈与は課税","固定資産税の賦課期日＝<b>1月1日</b>（4月1日ではない）","住宅用地の特例＝小規模<b>1/6</b>、一般<b>1/3</b>"]},
+
+{id:"z02",cat:"zei",topic:"譲渡所得税",freq:4,
+desc:`<p>不動産を譲渡した場合の所得税に関する特例です。居住用財産の特例が頻出します。</p>
+<p><b>【3,000万円特別控除】</b><br>
+・居住用財産を譲渡した場合、譲渡所得から<b>3,000万円を控除</b>できる<br>
+・所有期間の長短は<b>問わない</b>（短期でも適用可）<br>
+・居住しなくなってから<b>3年目の年末まで</b>に譲渡すれば適用可<br>
+・<b>配偶者・直系血族</b>への譲渡は適用除外</p>
+<p><b>【軽減税率の特例】</b><br>
+・所有期間<b>10年超</b>の居住用財産を譲渡した場合に適用<br>
+・6,000万円以下の部分→<b>14%</b>（所得税10%＋住民税4%）<br>
+・3,000万円控除と<b>併用可能</b></p>
+<p><b>【買換え特例】</b><br>
+・居住用財産を売って新たに居住用財産を取得した場合、譲渡所得の課税を繰延べ<br>
+・3,000万円控除とは<b>選択適用</b>（<b>併用不可</b>）</p>`,
+traps:["3,000万円控除＝所有期間<b>問わず</b>適用可","軽減税率＝所有期間<b>10年超</b>が要件。3,000万円控除と<b>併用可</b>","買換え特例と3,000万円控除は<b>併用不可</b>（選択適用）"]},
+
+{id:"z03",cat:"zei",topic:"景品表示法・住宅金融支援機構",freq:3,
+desc:`<p><b>【景品表示法（不動産の表示に関する公正競争規約）】</b><br>
+・徒歩時間＝道路距離<b>80m</b>につき<b>1分</b>で算出。端数は<b>切上げ</b>（例：160m=2分、240m=3分）<br>
+・「<b>新築</b>」と表示できる条件＝建築後<b>1年未満</b>かつ<b>未入居</b>（どちらか一方でも欠ければ不可）<br>
+・<b>最上級表現</b>（「日本一」「完全」「最高」等）は、合理的根拠がなければ使用不可<br>
+・おとり広告＝実際には取引できない物件の広告は禁止</p>
+<p><b>【住宅金融支援機構法】</b><br>
+・機構は<b>直接融資を原則行わない</b>（証券化支援業務が中心）<br>
+・<b>フラット35の仕組み</b>：民間金融機関が融資→機構が住宅ローン債権を買い取り→MBS（住宅ローン担保証券）として投資家に売却<br>
+・融資対象の床面積＝一戸建て<b>70㎡以上</b>、マンション<b>30㎡以上</b><br>
+・直接融資の例外＝災害復興住宅、マンション共用部分リフォーム、財形住宅融資等</p>`,
+traps:["徒歩＝<b>80mにつき1分</b>（端数切上げ）","新築＝建築後<b>1年未満</b>かつ<b>未入居</b>","機構は<b>直接融資を原則行わない</b>（証券化支援が中心）"]}
+];
+
+// Quiz
+const Q=[
+{cat:"kenri",q:"詐欺による意思表示の取消しは、善意の第三者に対抗できない。",a:false,exp:"善意だけでは不十分です。R2年改正により「善意無過失」の第三者に対抗できないとされました（96条3項）。"},
+{cat:"kenri",q:"強迫による意思表示の取消しは、善意無過失の第三者にも対抗できる。",a:true,exp:"強迫には第三者保護規定がないため、善意無過失の第三者に対しても取消しを主張できます。"},
+{cat:"kenri",q:"虚偽表示の無効は、善意無過失の第三者でなければ主張できない。",a:false,exp:"虚偽表示の第三者保護は「善意」で足り、過失の有無は問われません（94条2項）。"},
+{cat:"kenri",q:"錯誤による取消しは、表意者に重大な過失があれば、いかなる場合も主張できない。",a:false,exp:"原則取消不可ですが、相手方が悪意又は重過失の場合は例外的に取消可能です。"},
+{cat:"kenri",q:"無権代理人が本人を単独で相続した場合、無権代理行為は当然に有効となる。",a:true,exp:"追認拒否は信義則に反するため当然に有効です。逆に本人が無権代理人を相続した場合は追認拒否可能です。"},
+{cat:"kenri",q:"消滅時効は、権利を行使することができることを知った時から10年で完成する。",a:false,exp:"「知った時から5年」です。もう一つの期間は「権利行使できる時から10年」で、早い方で完成します。"},
+{cat:"kenri",q:"背信的悪意者に対しては、登記なくして不動産の物権変動を対抗できる。",a:true,exp:"背信的悪意者は177条の「第三者」に該当しないため、登記なしでも対抗できます。"},
+{cat:"kenri",q:"相続による不動産の権利取得は、登記なくしてすべて第三者に対抗できる。",a:false,exp:"法定相続分を超える部分は登記がなければ対抗できません（R1年改正）。"},
+{cat:"kenri",q:"更地に抵当権を設定した後に建物を建築した場合、法定地上権が成立する。",a:false,exp:"法定地上権は「抵当権設定時に建物が存在」が絶対条件。更地への設定後の建築では成立しません。"},
+{cat:"kenri",q:"買主が契約不適合を知った場合、直ちに代金減額請求ができる。",a:false,exp:"代金減額請求は原則として、まず追完の催告が必要です。"},
+{cat:"kenri",q:"契約の解除には、債務者の帰責事由が必要である。",a:false,exp:"R2年改正により解除には帰責事由不要。損害賠償には帰責事由が必要です。"},
+{cat:"kenri",q:"連帯債務において、一人に対する履行の請求は他の連帯債務者にも効力が及ぶ。",a:false,exp:"R2改正で請求は相対効に。絶対効は弁済・更改・混同・相殺のみです。"},
+{cat:"kenri",q:"個人の根保証契約は、極度額を定めなくても有効である。",a:false,exp:"極度額の定めがなければ無効です（465条の2）。"},
+{cat:"kenri",q:"普通借地権の当初の存続期間は20年である。",a:false,exp:"30年です。1回目更新20年、以後10年です。"},
+{cat:"kenri",q:"定期建物賃貸借は、口頭で説明すれば成立する。",a:false,exp:"書面による説明が必要。口頭のみでは普通借家契約になります。"},
+{cat:"kenri",q:"遺留分侵害額請求では、現物の返還を求めることができる。",a:false,exp:"R1改正で金銭請求に一本化。現物返還は認められません。"},
+{cat:"kenri",q:"区分所有法の建替え決議は、各4/5以上で決する。",a:true,exp:"最も厳しい要件で、区分所有者及び議決権の各4/5以上が必要です。"},
+{cat:"kenri",q:"不動産登記には公信力がある。",a:false,exp:"日本の登記制度には公信力はありません。推定力はあります。"},
+{cat:"takken",q:"重要事項の説明は、宅建士でない従業者が行ってもよい。",a:false,exp:"重要事項の説明は宅建士の独占業務。ただし書面の「交付」は宅建士でなくても可。"},
+{cat:"takken",q:"重要事項の説明は、契約と同時に行えばよい。",a:false,exp:"契約「前」に行わなければなりません。"},
+{cat:"takken",q:"宅建業者が買主の場合、35条書面の交付も省略できる。",a:false,exp:"説明は省略可ですが、書面の交付は省略できません。"},
+{cat:"takken",q:"代金の額は、35条書面の記載事項である。",a:false,exp:"代金の額は37条書面の記載事項です。35条にはありません。"},
+{cat:"takken",q:"37条書面は、買主にのみ交付すればよい。",a:false,exp:"売主と買主の双方に交付が必要です。"},
+{cat:"takken",q:"8種制限は、宅建業者同士の取引にも適用される。",a:false,exp:"業者間取引には適用されません。最重要ひっかけです。"},
+{cat:"takken",q:"クーリングオフは、事務所で申込みした場合でも適用される。",a:false,exp:"事務所等以外の場所での申込みにのみ適用されます。"},
+{cat:"takken",q:"手付の額は、代金の10分の2を超えてはならない。",a:true,exp:"代金の20%（10分の2）を超える手付は受領できません。"},
+{cat:"takken",q:"自ら賃貸を行う場合も宅建業の免許が必要である。",a:false,exp:"自ら賃貸は宅建業に該当しないため免許不要です。"},
+{cat:"takken",q:"宅建業の免許の有効期間は3年である。",a:false,exp:"5年です。更新は90日前〜30日前です。"},
+{cat:"takken",q:"専属専任媒介では依頼者は自ら発見した相手方と直接取引できる。",a:false,exp:"専属専任では自己発見取引もできません。"},
+{cat:"takken",q:"専任媒介契約の有効期間は6ヶ月以内である。",a:false,exp:"3ヶ月以内です。自動更新も不可です。"},
+{cat:"takken",q:"売買代金400万円の媒介報酬上限は3%+6万円で計算する。",a:false,exp:"3%+6万円は400万円「超」の場合。400万円ちょうどは4%+2万円（=18万円）です。"},
+{cat:"takken",q:"賃貸の媒介報酬は合計で借賃の2ヶ月分まで受領できる。",a:false,exp:"合計で借賃の1ヶ月分が上限です。"},
+{cat:"takken",q:"営業保証金は主たる事務所1,000万円、従たる事務所500万円である。",a:true,exp:"正しい金額です。弁済業務保証金分担金（主60万/従30万）と混同注意。"},
+{cat:"hourei",q:"市街化区域では1,000㎡未満の開発行為は許可不要である。",a:true,exp:"市街化区域は1,000㎡以上で許可必要なので、未満は不要です。"},
+{cat:"hourei",q:"市街化調整区域では面積にかかわらず原則として開発許可が必要である。",a:true,exp:"市街化を抑制する区域なので、面積要件なく原則許可が必要です。"},
+{cat:"hourei",q:"前面道路幅員10mの住居系地域では容積率は幅員×6/10で計算する。",a:false,exp:"住居系は幅員×4/10です。6/10はその他の用途地域です。"},
+{cat:"hourei",q:"建ぺい率は角地緩和と防火地域内耐火建築物で合計20%加算できる。",a:true,exp:"各+10%で合計+20%。併用可能です。"},
+{cat:"hourei",q:"建築基準法上の道路とは原則として幅員6m以上のものをいう。",a:false,exp:"原則4m以上です。特定行政庁指定区域で6mの場合があります。"},
+{cat:"hourei",q:"農地法3条の許可権者は都道府県知事である。",a:false,exp:"3条は農業委員会。4条・5条が都道府県知事です。"},
+{cat:"hourei",q:"市街化区域内の農地を転用する場合は届出で足りる。",a:true,exp:"4条・5条は届出でOK。ただし3条は許可が必要です。"},
+{cat:"hourei",q:"国土利用計画法の事後届出は売主が行わなければならない。",a:false,exp:"届出義務者は権利取得者（買主）です。"},
+{cat:"zei",q:"相続により不動産を取得した場合、不動産取得税が課税される。",a:false,exp:"相続は非課税です。贈与は課税されます。"},
+{cat:"zei",q:"固定資産税の納税義務者は毎年4月1日現在の所有者である。",a:false,exp:"賦課期日は1月1日です。"},
+{cat:"zei",q:"居住用財産の3,000万円控除は所有期間10年超でなければ適用できない。",a:false,exp:"所有期間は問いません。10年超が要件なのは軽減税率の特例です。"},
+{cat:"zei",q:"3,000万円特別控除と軽減税率の特例は併用できる。",a:true,exp:"併用可能です。買換え特例とは選択適用（併用不可）です。"},
+{cat:"zei",q:"不動産広告の徒歩時間は100mにつき1分で計算する。",a:false,exp:"80mにつき1分です。端数は切上げ。"},
+{cat:"zei",q:"住宅金融支援機構は個人に直接住宅ローンを融資するのが主な業務である。",a:false,exp:"直接融資は原則行いません。証券化支援業務（フラット35）が中心です。"},
+{cat:"zei",q:"建築後1年未満であれば入居済みでも「新築」と表示できる。",a:false,exp:"新築は1年未満かつ未入居の両方が必要です。"}
+];
+
+let st={mode:"study",cat:"all",expId:null,chk:{},qCat:"all",qAns:{},qShow:{}};
+function load(){try{const s=localStorage.getItem("takken-v4");if(s){const d=JSON.parse(s);st.chk=d.chk||{};st.qAns=d.qAns||{};}}catch{}}
+function save(){try{localStorage.setItem("takken-v4",JSON.stringify({chk:st.chk,qAns:st.qAns}));}catch{}}
+function getFilteredQ(){return st.qCat==="all"?Q:Q.filter(q=>q.cat===st.qCat);}
+
+function render(){
+const app=document.getElementById("app");
+const totalChk=T.filter(t=>st.chk[t.id]).length;
+const pct=Math.round((totalChk/T.length)*100);
+const fQ=getFilteredQ();
+const answeredQ=fQ.filter((_,i)=>st.qAns[st.qCat+"-"+i]!==undefined).length;
+const correctQ=fQ.filter((_,i)=>st.qAns[st.qCat+"-"+i]===true).length;
+
+let h=`<div class="header"><div class="header-sub">2026年度対応</div><h1>宅建試験 頻出論点マスター</h1>
+<div class="mode-tabs"><button class="mode-tab${st.mode==="study"?" active":""}" onclick="setMode('study')">📖 論点学習</button><button class="mode-tab${st.mode==="quiz"?" active":""}" onclick="setMode('quiz')">✍ 一問一答</button></div>`;
+if(st.mode==="study"){h+=`<div class="progress-row"><div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div><span class="progress-label">${totalChk}/${T.length}</span></div>`;}
+else{h+=`<div class="progress-row"><div class="progress-bar"><div class="progress-fill" style="width:${fQ.length?Math.round(answeredQ/fQ.length*100):0}%"></div></div><span class="progress-label">${correctQ}/${fQ.length}正解</span></div>`;}
+h+=`</div>`;
+h+=st.mode==="study"?renderStudy():renderQuiz(fQ,answeredQ,correctQ);
+app.innerHTML=h;
+}
+
+function renderStudy(){
+const filtered=st.cat==="all"?T:T.filter(t=>t.cat===st.cat);
+const sorted=[...filtered].sort((a,b)=>b.freq-a.freq);
+const ac=st.cat!=="all"?cM[st.cat]:null;
+const fc=sorted.filter(t=>st.chk[t.id]).length;
+let h=`<div class="tabs">`;
+[{id:"all",name:"全科目",color:"#1e3a5f"},...C].forEach(c=>{const isA=st.cat===c.id;h+=`<button class="tab${isA?" active":""}" style="${isA?"background:"+c.color:""}" onclick="setCat('${c.id}')">${c.name}</button>`;});
+h+=`</div>`;
+if(ac)h+=`<div class="cat-bar" style="color:${ac.color};background:${ac.color}10;border-color:${ac.color}"><span>${ac.questions}</span><span>目安: ${ac.target}</span></div>`;
+h+=`<div class="info-bar"><span>頻度順（${sorted.length}論点）</span><span>${fc}/${sorted.length} 済</span></div><div class="cards">`;
+sorted.forEach(t=>{
+const cat=cM[t.cat],isExp=st.expId===t.id,isDone=!!st.chk[t.id];
+h+=`<div class="card${isDone?" done":""}"><div class="card-head"><button class="chk${isDone?" on":""}" onclick="event.stopPropagation();togChk('${t.id}')">${isDone?"✓":""}</button><div class="card-body" onclick="togExp('${t.id}')"><div class="badges"><span class="badge" style="background:${cat.color}">${cat.name}</span><span class="stars">${fL(t.freq)}</span></div><div class="topic-name">${t.topic}</div><div class="tap-hint">${isExp?"▲ 閉じる":"▼ 詳細"}</div></div></div>`;
+if(isExp){
+h+=`<div class="detail"><div class="sec"><div class="sec-title" style="color:${cat.color}">📘 論点解説</div><div class="sec-box" style="border-color:${cat.color}">${t.desc}</div></div><div class="sec"><div class="sec-title" style="color:var(--red)">⚠ ひっかけポイント</div>`;
+t.traps.forEach((tr,i)=>{h+=`<div class="trap-item"><span class="trap-num">${i+1}.</span><span class="trap-text">${tr}</span></div>`;});
+h+=`</div></div>`;}
+h+=`</div>`;});
+h+=`</div><div class="footer"><button class="reset-btn" onclick="resetStudy()">学習チェックをリセット</button><p class="footer-note">※ 過去10年の出題傾向に基づく分析</p></div>`;
+return h;
+}
+
+function renderQuiz(fQ,answered,correct){
+let h=`<div class="quiz-filter">`;
+[{id:"all",name:"全科目"},...C].forEach(c=>{h+=`<button class="quiz-filter-btn${st.qCat===c.id?" active":""}" onclick="setQCat('${c.id}')">${c.name}</button>`;});
+h+=`</div>`;
+if(!fQ.length)return h+`<div style="text-align:center;padding:40px;color:var(--text3)">問題がありません</div>`;
+if(answered>0){h+=`<div class="quiz-score"><div class="quiz-score-num">${correct}<span style="font-size:16px;color:var(--text2)"> / ${fQ.length}</span></div><div class="quiz-score-label">正解率 ${fQ.length?Math.round(correct/fQ.length*100):0}%${answered===fQ.length?" 🎉 全問完了！":""}</div>`;if(answered===fQ.length)h+=`<button class="quiz-next" onclick="resetQuiz()" style="margin-top:12px;background:var(--red)">もう一度チャレンジ</button>`;h+=`</div>`;}
+h+=`<div class="cards">`;
+fQ.forEach((q,i)=>{const key=st.qCat+"-"+i,cat=cM[q.cat],ans=st.qAns[key],isAns=ans!==undefined,isOK=ans===true;
+h+=`<div class="quiz-card"><div class="quiz-header"><span class="quiz-cat" style="background:${cat.color}">${cat.name}</span><span class="quiz-num">Q${i+1}/${fQ.length}</span></div><div class="quiz-q">${q.q}</div><div class="quiz-btns">`;
+if(!isAns){h+=`<button class="quiz-btn" onclick="ansQ(${i},true)">⭕ 正しい</button><button class="quiz-btn" onclick="ansQ(${i},false)">❌ 誤り</button>`;}
+else{const uT=st.qAns[key+"_r"]===true,uF=st.qAns[key+"_r"]===false;h+=`<button class="quiz-btn${q.a?"highlight":""}${uT?(isOK?" correct":" wrong"):""}" disabled>⭕${q.a?" ←正解":""}</button><button class="quiz-btn${!q.a?"highlight":""}${uF?(isOK?" correct":" wrong"):""}" disabled>❌${!q.a?" ←正解":""}</button>`;}
+h+=`</div>`;
+if(isAns)h+=`<div class="quiz-explanation"><div class="quiz-exp-box ${isOK?"correct-bg":"wrong-bg"}"><div class="quiz-result-icon">${isOK?"✅ 正解！":"❌ 不正解"}</div><div>${q.exp}</div></div></div>`;
+h+=`</div>`;});
+h+=`</div><div class="footer"><button class="reset-btn" onclick="resetQuiz()">クイズをリセット</button></div>`;return h;}
+
+window.setMode=function(m){st.mode=m;st.expId=null;render();window.scrollTo(0,0);};
+window.setCat=function(id){st.cat=id;st.expId=null;render();};
+window.togExp=function(id){st.expId=st.expId===id?null:id;render();};
+window.togChk=function(id){st.chk[id]=!st.chk[id];if(!st.chk[id])delete st.chk[id];save();render();};
+window.resetStudy=function(){if(confirm("学習チェックをリセットしますか？")){st.chk={};save();render();}};
+window.setQCat=function(id){st.qCat=id;st.qShow={};render();window.scrollTo(0,0);};
+window.ansQ=function(i,u){const fQ=getFilteredQ(),q=fQ[i],k=st.qCat+"-"+i;st.qAns[k]=(u===q.a);st.qAns[k+"_r"]=u;save();render();setTimeout(()=>{const c=document.querySelectorAll('.quiz-card');if(c[i])c[i].scrollIntoView({behavior:'smooth',block:'nearest'});},100);};
+window.resetQuiz=function(){if(confirm("クイズをリセットしますか？")){const fQ=getFilteredQ();fQ.forEach((_,i)=>{const k=st.qCat+"-"+i;delete st.qAns[k];delete st.qAns[k+"_r"];});save();render();window.scrollTo(0,0);}};
+
+load();render();
+if('serviceWorker' in navigator){const sw=`self.addEventListener('install',e=>{self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(clients.claim());});self.addEventListener('fetch',e=>{e.respondWith(caches.open('takken-v4').then(c=>c.match(e.request).then(r=>{const n=fetch(e.request).then(res=>{if(res.ok)c.put(e.request,res.clone());return res;}).catch(()=>r);return r||n;})));});`;navigator.serviceWorker.register(URL.createObjectURL(new Blob([sw],{type:'application/javascript'}))).catch(()=>{});}
+</script>
+</body>
+</html>
